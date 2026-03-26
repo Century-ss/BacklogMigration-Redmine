@@ -98,10 +98,12 @@ private[exporter] class IssueInitializer(
         Option(issue.getParentId).flatMap { id =>
           val parent = exportContext.issueService.issueOfId(id)
 
-          if (Option(parent.getParentId).isDefined)
-            None
-          else
-            Some(id.toLong)
+          Option(parent.getParentId) match {
+            case None => Some(id.toLong)
+            case Some(grandparentId) =>
+              val grandparent = exportContext.issueService.issueOfId(grandparentId)
+              if (Option(grandparent.getParentId).isDefined) None else Some(id.toLong)
+          }
         }
     }
   }
